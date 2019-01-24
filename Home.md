@@ -1,7 +1,5 @@
 # GPGPU Computing Animation & Skinning测试报告
 
-![te](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image1.png)
-
 ## 一、原理简介
 在目前的Unity中，骨骼动画的播放和蒙皮，都非常依赖于CPU的工作，然而这两种工作，尤其是蒙皮，都是有极高并行性的，CPU本身并行能力弱也使得大规模动画绘制受到了限制，我们可以利用GPU强大的并行能力，实现动画与骨骼蒙皮与大批量动画绘制。
 
@@ -32,28 +30,36 @@ Unity原生的Animation。
 ## 三、测试结果
 测试模型数据：
 
+![Test3](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test3.jpg)
 
 Compute Shader和VFShader的骨骼数据贴图信息
  
+![Image1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image1.jpg)
 
 顶点数据的贴图信息
-	 
+
+![Image2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image2.jpg)	 
 
 分别对iOS和Android进行测试
 1、iOS测试
 iOS测试使用的测试机是iPhone7，操作系统版本为iOS11.2.6。
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为30帧）
+
+![Test1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test1.jpg)
  
 2、Android测试
 Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Android 8.0.0。
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为60帧）
  
+![Test2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test2.jpg)
 
 
 ## 四、测试结论
 根据帧率观察，在同等情况下，使用顶点纹理实现动画的效率最高，其次是使用Compute Shader和骨骼数据计算顶点位置的方式，再其次是在VFShader中直接计算顶点数据，而Animation的效率是最低的。证明使用GPU计算动画，确实能够提升效率。
 需要注意几个点：
 1、在Unity中，内置了GPU Skinning的功能，在PlayerSettings中可以选择开关GPU Skinning的功能。
+
+![Result1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Result1.jpg)
  
 开启GPU Skinning后，Unity会根据一定的策略对动画做优化，此次测试过程中为了得到更加精确的测试结果，均不开启GPU Skinning功能。（从OpenGL ES 3.0 开始支持 GPU Skinning）
 2、在Compute Shader中，当计算时使用了过多的寄存器时，可能会导致效率的下降，因此在计算过程中，需要尽量简化计算，只计算需要的关键数据，尽可能使用少的寄存器。此次测试中只保留了顶点位置和UV两个数据，没有进行法线切线的计算。
@@ -63,7 +69,12 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 测试过程中，在打包时碰到了一些问题。
 1、当Shader中片元着色器的返回值设half时，iOS运行游戏时会报错。 
 在Android下没有这个问题。
+
+![Issue1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue1.jpg)
+
 2、在打包时发现有模型Mesh切线信息丢失的问题。后来查了一下发现在PlayerSettings中有一个Optimize Mesh Data的选项，勾选了之后Unity在打包时会对Mesh信息做优化，删除部分它认为无用的Mesh信息，而切线信息就被删除了。关闭这个选项后打包就有切线信息了。此设置与 Model 中的 Optimize Mesh无关，Optimize Mesh是重新面片排序。
+
+![Issue2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue2.png)
  
 
 ## 六、疑惑
