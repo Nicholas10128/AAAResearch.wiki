@@ -12,62 +12,71 @@
 
 本次主要针对四种实现Animation的方式进行性能上的测试。
 
-1、Unity Animation
+> 1、Unity Animation
+
 Unity原生的Animation。
 
-2、Compute Shader
+> 2、Compute Shader
 
 利用Compute Shader进行所有骨骼数据以及顶点位置的计算，而最终在模型材质的shader中，不需做任何计算，直接读取Compute Shader中计算好的顶点位置即可。
 
-3、VF Shader
+> 3、VF Shader
 
 将所有的计算都放在模型材质的shader中。
 
-4、使用顶点位置的烘焙贴图
+> 4、使用顶点位置的烘焙贴图
 
 在烘焙贴图时，不是烘焙骨骼数据，而是直接将顶点数据烘焙在贴图中，在shader中直接读取顶点位置即可。
 
 ## 三、测试结果
 测试模型数据：
 
-![Test3](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test3.jpg?raw=true)
+![Test3](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test3.png?raw=true)
 
 Compute Shader和VFShader的骨骼数据贴图信息
 
 ![Image1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Image1.png?raw=true)
 
 顶点数据的贴图信息
-
-![Image2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Image2.jpg?raw=true)	 
+          
+![Image2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Image2.png?raw=true)	 
 
 分别对iOS和Android进行测试
+
 1、iOS测试
+
 iOS测试使用的测试机是iPhone7，操作系统版本为iOS11.2.6。
+
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为30帧）
 
-![Test1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test1.jpg?raw=true)
+![Test1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test1.png?raw=true)
  
 2、Android测试
 Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Android 8.0.0。
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为60帧）
  
-![Test2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test2.jpg?raw=true)
+![Test2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test2.png?raw=true)
 
 
 ## 四、测试结论
 根据帧率观察，在同等情况下，使用顶点纹理实现动画的效率最高，其次是使用Compute Shader和骨骼数据计算顶点位置的方式，再其次是在VFShader中直接计算顶点数据，而Animation的效率是最低的。证明使用GPU计算动画，确实能够提升效率。
 需要注意几个点：
+
 1、在Unity中，内置了GPU Skinning的功能，在PlayerSettings中可以选择开关GPU Skinning的功能。
 
-![Result1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Result1.jpg?raw=true)
+![Result1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Result1.png?raw=true)
  
 开启GPU Skinning后，Unity会根据一定的策略对动画做优化，此次测试过程中为了得到更加精确的测试结果，均不开启GPU Skinning功能。（从OpenGL ES 3.0 开始支持 GPU Skinning）
+
 2、在Compute Shader中，当计算时使用了过多的寄存器时，可能会导致效率的下降，因此在计算过程中，需要尽量简化计算，只计算需要的关键数据，尽可能使用少的寄存器。此次测试中只保留了顶点位置和UV两个数据，没有进行法线切线的计算。
+
 3、虽然使用顶点纹理实现动画帧率最高，但动画的贴图烘焙量也是最大，对带宽还是有一定影响。
 
 ## 五、问题记录
 测试过程中，在打包时碰到了一些问题。
+
 1、当Shader中片元着色器的返回值设half时，iOS运行游戏时会报错。 
+
 在Android下没有这个问题。
 
 ![Issue1](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Issue1.jpg?raw=true)
@@ -78,7 +87,9 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
  
 
 ## 六、疑惑
+
 1、在PC版本上进行测试，10W个模型的情况下，VFShader方式为24帧，CS方式为20帧，与手机测试的结果不匹配，问题待跟进。
+
 2、Shader会因为寄存器的原因导致帧率下降的原因还待确定，没有直接证据证明是这个原因。
 
 
