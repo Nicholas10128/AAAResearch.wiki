@@ -1,6 +1,6 @@
-# GPGPU Computing Animation & Skinning测试报告
+## GPGPU Computing Animation & Skinning测试报告
 
-## 一、原理简介
+###  一、原理简介
 在目前的Unity中，骨骼动画的播放和蒙皮，都非常依赖于CPU的工作，然而这两种工作，尤其是蒙皮，都是有极高并行性的，CPU本身并行能力弱也使得大规模动画绘制受到了限制，我们可以利用GPU强大的并行能力，实现动画与骨骼蒙皮与大批量动画绘制。
 
 动画的播放分为两部分，第一部分将内存中骨骼运动曲线根据当前帧的时间读出所有骨骼的位置，并组成一个矩阵的数组，其中每个矩阵代表一个骨骼的位置信息。而蒙皮则是根据每个顶点包含的骨骼索引和权重，去读取骨骼的坐标矩阵，并混合多个矩阵，最终用矩阵乘法获得顶点蒙皮后的位置。
@@ -8,7 +8,7 @@
 在了解了骨骼动画的工作原理之后，我们可以将工作分为三个部分，即生成工具，动画播放与角色渲染。生成工具需要将美术提供的动画转变为贴图或二进制的格式，这样可以在GPU中直接作为Texture2D或StructuredBuffer读取，动画播放阶段会处理动画的状态，比如根据deltaTime推进时间轴，并将状态放到另一个StructuredBuffer中，最后蒙皮到储存顶点的StructruredBuffer中，然后Draw Instance Indirect完成绘制，整个绘制几乎没有CPU消耗，甚至绘制也是一次性完成，对于优化CPU瓶颈的游戏来说，帮助非常大。
 参考链接：https://zhuanlan.zhihu.com/p/50640269
 
-## 二、测试内容
+### 二、测试内容
 
 本次主要针对四种实现Animation的方式进行性能上的测试。
 
@@ -28,7 +28,7 @@ Unity原生的Animation。
 
 在烘焙贴图时，不是烘焙骨骼数据，而是直接将顶点数据烘焙在贴图中，在shader中直接读取顶点位置即可。
 
-## 三、测试结果
+###  三、测试结果
 测试模型数据：
 
 ![Test3](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test3.png?raw=true)
@@ -58,7 +58,7 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 ![Test2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Test2.png?raw=true)
 
 
-## 四、测试结论
+###  四、测试结论
 根据帧率观察，在同等情况下，使用顶点纹理实现动画的效率最高，其次是使用Compute Shader和骨骼数据计算顶点位置的方式，再其次是在VFShader中直接计算顶点数据，而Animation的效率是最低的。证明使用GPU计算动画，确实能够提升效率。
 需要注意几个点：
 
@@ -72,7 +72,7 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 
 3、虽然使用顶点纹理实现动画帧率最高，但动画的贴图烘焙量也是最大，对带宽还是有一定影响。
 
-## 五、问题记录
+###  五、问题记录
 测试过程中，在打包时碰到了一些问题。
 
 1、当Shader中片元着色器的返回值设half时，iOS运行游戏时会报错。 
@@ -86,7 +86,7 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 ![Issue2](https://github.com/Nicholas10128/AAAResearch/blob/master/Images/GPGPU/Issue2.png?raw=true)
  
 
-## 六、疑惑
+###  六、疑惑
 
 1、在PC版本上进行测试，10W个模型的情况下，VFShader方式为24帧，CS方式为20帧，与手机测试的结果不匹配，问题待跟进。
 
