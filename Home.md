@@ -1,5 +1,7 @@
 # GPGPU Computing Animation & Skinning测试报告
 
+![te](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image1.png)
+
 ## 一、原理简介
 在目前的Unity中，骨骼动画的播放和蒙皮，都非常依赖于CPU的工作，然而这两种工作，尤其是蒙皮，都是有极高并行性的，CPU本身并行能力弱也使得大规模动画绘制受到了限制，我们可以利用GPU强大的并行能力，实现动画与骨骼蒙皮与大批量动画绘制。
 
@@ -29,7 +31,6 @@ Unity原生的Animation。
 
 ## 三、测试结果
 测试模型数据：
- 
 
 
 Compute Shader和VFShader的骨骼数据贴图信息
