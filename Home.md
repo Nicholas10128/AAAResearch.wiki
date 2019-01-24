@@ -30,28 +30,28 @@ Unity原生的Animation。
 ## 三、测试结果
 测试模型数据：
 
-![Test3](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test3.jpg)
+![Test3](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test3.jpg?raw=true)
 
 Compute Shader和VFShader的骨骼数据贴图信息
  
-![Image1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image1.jpg)
+![Image1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image1.jpg?raw=true)
 
 顶点数据的贴图信息
 
-![Image2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image2.jpg)	 
+![Image2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Image2.jpg?raw=true)	 
 
 分别对iOS和Android进行测试
 1、iOS测试
 iOS测试使用的测试机是iPhone7，操作系统版本为iOS11.2.6。
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为30帧）
 
-![Test1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test1.jpg)
+![Test1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test1.jpg?raw=true)
  
 2、Android测试
 Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Android 8.0.0。
 逐渐增加测试模型的数量，查看帧率，测试结果如下：（正常情况下帧率为60帧）
  
-![Test2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test2.jpg)
+![Test2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Test2.jpg?raw=true)
 
 
 ## 四、测试结论
@@ -59,7 +59,7 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 需要注意几个点：
 1、在Unity中，内置了GPU Skinning的功能，在PlayerSettings中可以选择开关GPU Skinning的功能。
 
-![Result1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Result1.jpg)
+![Result1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Result1.jpg?raw=true)
  
 开启GPU Skinning后，Unity会根据一定的策略对动画做优化，此次测试过程中为了得到更加精确的测试结果，均不开启GPU Skinning功能。（从OpenGL ES 3.0 开始支持 GPU Skinning）
 2、在Compute Shader中，当计算时使用了过多的寄存器时，可能会导致效率的下降，因此在计算过程中，需要尽量简化计算，只计算需要的关键数据，尽可能使用少的寄存器。此次测试中只保留了顶点位置和UV两个数据，没有进行法线切线的计算。
@@ -70,11 +70,11 @@ Android测试使用的测试机是Samsung Galaxy S8，操作系统版本是Andro
 1、当Shader中片元着色器的返回值设half时，iOS运行游戏时会报错。 
 在Android下没有这个问题。
 
-![Issue1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue1.jpg)
+![Issue1](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue1.jpg?raw=true)
 
 2、在打包时发现有模型Mesh切线信息丢失的问题。后来查了一下发现在PlayerSettings中有一个Optimize Mesh Data的选项，勾选了之后Unity在打包时会对Mesh信息做优化，删除部分它认为无用的Mesh信息，而切线信息就被删除了。关闭这个选项后打包就有切线信息了。此设置与 Model 中的 Optimize Mesh无关，Optimize Mesh是重新面片排序。
 
-![Issue2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue2.png)
+![Issue2](https://github.com/Nicholas10128/AAAResearch/tree/master/Images/GPGPU/Issue2.png?raw=true)
  
 
 ## 六、疑惑
